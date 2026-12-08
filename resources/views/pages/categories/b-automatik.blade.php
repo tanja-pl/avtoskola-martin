@@ -28,7 +28,10 @@
                 </div>
                 <h2>Возило за обука и полагање</h2>
                 <div class="cat-vehicles is-fleet">
-                    <article class="cat-vehicle is-large"><img src="{{ asset('images/vehicles/b-automatic.png') }}"
+                    <article class="cat-vehicle is-large">
+                        <img src="{{ asset('images/vehicles/b-automatic.png') }}"
+                            alt="Fiat 500 со автоматски менувач">
+                        <img src="{{ asset('images/vehicles/b-automatic-1.png') }}"
                             alt="Fiat 500 со автоматски менувач">
                         <div class="cat-vehicle-body">
                             <h3>Fiat 500 — автоматски менувач</h3>
@@ -38,8 +41,7 @@
                 </div>
                 <h2>Инструктор</h2>
                 <div class="cat-people is-visible">
-                    <article class="cat-person"><img src="{{ asset('images/instructors/zoki.png') }}" alt="Зоран Крстевски"
-                            >
+                    <article class="cat-person"><img src="{{ asset('images/instructors/zoki.png') }}" alt="Зоран Крстевски">
                         <h3>Зоран Крстевски</h3>
                         <p>Инструктор за автоматски менувач</p>
                     </article>

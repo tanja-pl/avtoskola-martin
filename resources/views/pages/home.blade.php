@@ -5,9 +5,14 @@
 @section('content')
 <!-- ── Categories (first thing visitors see) ─────────────────────── -->
 <section class="section-dark cats-first" id="kategorii" aria-labelledby="catsHeading">
-
-  <div class="container">
-    <div class="highlight-carousel" id="highlightCarousel" data-interval="3000" tabindex="0" aria-label="Најважни информации">
+  <div class="highlight-stage" id="highlightCarousel" data-interval="3000" tabindex="0" aria-label="Најважни информации">
+    <div class="highlight-blur" aria-hidden="true">
+      <img class="is-active" src="{{ asset('images/home/hero-team.jpg') }}" alt="">
+      <img src="{{ asset('images/home/hero-fleet.jpg') }}" alt="">
+      <img src="{{ asset('images/home/hero-a1.jpg') }}" alt="">
+      <img src="{{ asset('images/home/hero-auto.jpg') }}" alt="">
+    </div>
+    <div class="highlight-frame">
       <div class="highlight-track">
         <article class="highlight-slide is-active">
           <img src="{{ asset('images/home/hero-team.jpg') }}" alt="Инструктори и возила на Автошкола Мартин">
@@ -26,6 +31,9 @@
       <div class="highlight-dots" role="tablist" aria-label="Слајдови"></div>
       <button type="button" class="highlight-btn highlight-next" data-dir="next" aria-label="Следен слајд"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
     </div>
+  </div>
+
+  <div class="container">
     <div class="text-center" style="margin-bottom:56px;">
       <h2 id="catsHeading">Категории за кои вршиме обука</h2>
       <p style="color:rgba(255,255,255,.55);margin:16px auto 0;max-width:520px;font-size:1.05rem;">Без разлика дали сакате да возите мотор, автомобил, камион или автобус ние сме тука.</p>

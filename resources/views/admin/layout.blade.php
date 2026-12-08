@@ -18,7 +18,7 @@
   <header class="topbar">
     <div class="topbar-start">
       <a class="brand" href="{{ route('admin.conversations.index') }}">
-        <img src="{{ asset('images/logo.png') }}" alt="">
+        <img src="{{ asset(\App\Support\SiteLogo::path()) }}" alt="">
         <span>
           <strong>Автошкола Мартин</strong>
           <small>Админ панел</small>

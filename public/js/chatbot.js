@@ -5,6 +5,7 @@
 (function () {
   'use strict';
 
+  const logoSrc = (document.currentScript && document.currentScript.dataset.logo) || '/images/logo.png';
   const API_URL = '/api/chat';
   const MAX_HISTORY = 6; // keep in sync with api config (cost control)
   const LEAD_KEY = 'amChatLead';
@@ -172,9 +173,13 @@
     });
 
     const header = el('div', 'am-chat-header');
-    header.innerHTML =
-      '<img class="am-chat-header-logo" src="images/logo.png" alt="Автошкола Мартин">' +
-      '<div class="am-chat-header-text"><strong>Автошкола Мартин</strong><span>Онлајн асистент</span></div>';
+    header.appendChild(el('img', 'am-chat-header-logo', {
+      src: logoSrc,
+      alt: 'Автошкола Мартин'
+    }));
+    header.appendChild(el('div', 'am-chat-header-text', {
+      html: '<strong>Автошкола Мартин</strong><span>Онлајн асистент</span>'
+    }));
     const closeBtn = el('button', 'am-chat-close', {
       type: 'button',
       'aria-label': 'Затвори чат'

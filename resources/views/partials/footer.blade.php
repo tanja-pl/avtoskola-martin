@@ -3,7 +3,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <div class="footer-logo">
-          <img src="{{ asset('images/logo.png') }}" class="footer-logo-img" alt="Автошкола Мартин">
+          <img src="{{ asset(\App\Support\SiteLogo::path()) }}" class="footer-logo-img{{ \App\Support\SiteLogo::isWinter() ? ' is-winter' : '' }}" alt="Автошкола Мартин">
         </div>
         <p>„Учете за живот, не за испит" — над 34 години искуство во Скопје.</p>
         <div class="footer-map">

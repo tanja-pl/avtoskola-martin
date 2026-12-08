@@ -27,7 +27,7 @@
 <nav class="navbar transparent" id="navbar">
   <div class="nav-inner">
     <a href="{{ route('home') }}" class="nav-logo">
-      <img src="{{ asset('images/logo.png') }}" class="logo-img" alt="Автошкола Мартин">
+      <img src="{{ asset(\App\Support\SiteLogo::path()) }}" class="logo-img{{ \App\Support\SiteLogo::isWinter() ? ' is-winter' : '' }}" alt="Автошкола Мартин">
     </a>
     <ul class="nav-links">
       <li><a href="{{ route('home') }}" class="{{ $nav === 'home' ? 'active' : '' }}">Почетна</a></li>
@@ -72,7 +72,7 @@
 @include('partials.footer')
 <script src="{{ asset('js/main.js') }}?v={{ filemtime(public_path('js/main.js')) }}"></script>
 <script src="{{ asset('js/snow.js') }}?v={{ filemtime(public_path('js/snow.js')) }}"></script>
-<script src="{{ asset('js/chatbot.js') }}?v={{ filemtime(public_path('js/chatbot.js')) }}"></script>
+<script src="{{ asset('js/chatbot.js') }}?v={{ filemtime(public_path('js/chatbot.js')) }}" data-logo="{{ asset(\App\Support\SiteLogo::path()) }}"></script>
 @stack('scripts')
 </body>
 </html>
