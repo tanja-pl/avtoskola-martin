@@ -4,11 +4,12 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
+use function App\Support\Chat\directMedicalCertificateReply;
 use function App\Support\Chat\directPriceReply;
 
 class PriceReplyTest extends TestCase
 {
-    public function test_a_vague_price_question_asks_category_or_exam_center(): void
+    public function test_a_vague_price_question_lists_driving_school_prices(): void
     {
         foreach ([
             'kolku pari',
@@ -17,15 +18,44 @@ class PriceReplyTest extends TestCase
             'цени',
             'ги знаеш цените?',
             'gi znaes cenite',
+            'kolku e cenata vo avtoskola',
         ] as $question) {
             $reply = directPriceReply($question, []);
 
             $this->assertNotNull($reply, $question);
-            $this->assertStringContainsString('некоја категорија', $reply, $question);
-            $this->assertStringContainsString('испитниот центар', $reply, $question);
-            $this->assertStringNotContainsString('32000', $reply, $question);
-            $this->assertStringNotContainsString('денари', (string) $reply, $question);
+            $this->assertStringContainsString('32000 денари', (string) $reply, $question);
+            $this->assertStringContainsString('6000 денари', (string) $reply, $question);
+            $this->assertStringContainsString('38000 денари', (string) $reply, $question);
+            $this->assertStringNotContainsString('Не ја знам цената', (string) $reply, $question);
+            $this->assertStringNotContainsString('или ви треба цена', (string) $reply, $question);
         }
+    }
+
+    public function test_medical_certificate_is_not_included_in_the_school_price(): void
+    {
+        foreach ([
+            'Dali vo cenata sto se plaka vo avtoskola e vkluceno i lekarskoto uverenie',
+            'Дали во цената што се плаќа во автошкола е вклучено и лекарското уверение?',
+            'dali lekarskoto e vkluceno vo cenata',
+        ] as $question) {
+            $reply = directMedicalCertificateReply($question);
+
+            $this->assertNotNull($reply, $question);
+            $this->assertStringContainsString('не е вклучено', (string) $reply, $question);
+            $this->assertStringContainsString('дополнително', (string) $reply, $question);
+            $this->assertNull(directPriceReply($question, []), $question);
+        }
+
+        $this->assertNull(directMedicalCertificateReply('dali mi treba lekarsko uverenie'));
+    }
+
+    public function test_a_school_and_exam_center_price_gives_only_the_school_figure(): void
+    {
+        $reply = directPriceReply('kolku e cenata za kola vo avtoskola i vo ispitniot centar', []);
+
+        $this->assertStringContainsString('32000 денари', (string) $reply);
+        $this->assertStringContainsString('Не ја знам цената за испитниот центар', (string) $reply);
+        $this->assertStringNotContainsString('30000', (string) $reply);
     }
 
     public function test_an_exam_center_price_has_no_figure(): void

@@ -440,8 +440,8 @@ function isPriceChunk(array $chunk): bool
 }
 
 /**
- * A price question is answered directly: first choose category or exam center,
- * then either the training price for that category or no figure for the exam center.
+ * A price question gets the driving-school training price.
+ * A question only about the exam center gets no figure.
  *
  * @param  list<array{role?: string, content?: string}>  $history
  */
@@ -451,7 +451,7 @@ function directPriceReply(string $message, array $history): ?string
     if ($norm === '' || str_contains($norm, 'uplat') || str_contains($norm, 'smetk') || str_contains($norm, 'vkluc')) {
         return null;
     }
-    if (asksAboutTrainingLength($norm)) {
+    if (asksAboutTrainingLength($norm) || asksWhetherMedicalCertificateIsIncluded($norm)) {
         return null;
     }
 
@@ -462,25 +462,62 @@ function directPriceReply(string $message, array $history): ?string
     }
 
     if (wantsExamCenterPrice($norm, $step)) {
-        return 'Не ја знам цената за испитниот центар. Зависи од категоријата што треба да се положи.';
+        return examCenterPriceUnknown();
     }
 
     $categories = priceCategoriesFor($norm);
     if ($categories !== []) {
-        return formatCategoryPrices($categories);
+        $reply = formatCategoryPrices($categories);
+    } elseif ($step === 'choose' && wantsSchoolCategory($norm)) {
+        $reply = 'За која категорија ви треба цената?';
+    } elseif ($step === 'which') {
+        $reply = 'За која категорија ви треба цената?';
+    } elseif ($aboutPrice || $step === 'choose') {
+        $reply = formatAllTrainingPrices();
+    } else {
+        return null;
     }
 
-    if ($step === 'choose' && wantsSchoolCategory($norm)) {
-        return 'За која категорија ви треба цената?';
-    }
-    if ($step === 'which') {
-        return 'За која категорија ви треба цената?';
-    }
-    if ($aboutPrice || $step === 'choose') {
-        return 'Дали прашувате за цена на некоја категорија, или ви треба цена за испитниот центар?';
+    if (mentionsExamCenter($norm) && asksAboutDrivingSchool($norm)) {
+        $reply .= "\n".examCenterPriceUnknown();
     }
 
-    return null;
+    return $reply;
+}
+
+function examCenterPriceUnknown(): string
+{
+    return 'Не ја знам цената за испитниот центар. Зависи од категоријата што треба да се положи.';
+}
+
+/**
+ * The medical certificate is not part of the driving-school fee.
+ */
+function directMedicalCertificateReply(string $message): ?string
+{
+    if (! asksWhetherMedicalCertificateIsIncluded(normalizeText($message))) {
+        return null;
+    }
+
+    return 'Не, лекарското уверение не е вклучено во цената што се плаќа во автошколата. Тоа се вади дополнително.';
+}
+
+function asksWhetherMedicalCertificateIsIncluded(string $norm): bool
+{
+    if ($norm === '') {
+        return false;
+    }
+    $aboutMedical = str_contains($norm, 'lekarsk') || str_contains($norm, 'uveren');
+    if (! $aboutMedical) {
+        return false;
+    }
+    foreach (['vkluc', 'vleguva', 'include', 'cena', 'plaka'] as $needle) {
+        if (str_contains($norm, $needle)) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 function priceReplyGivesTrainingPrice(string $reply): bool
@@ -562,21 +599,29 @@ function mentionsExamCenter(string $norm): bool
     return str_contains($norm, 'centar') && str_contains($norm, 'polagan');
 }
 
+function asksAboutDrivingSchool(string $norm): bool
+{
+    foreach (['avtoskol', 'avtoshkol', 'obuka'] as $needle) {
+        if (str_contains($norm, $needle)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function wantsExamCenterPrice(string $norm, string $step): bool
 {
-    if (mentionsExamCenter($norm)) {
-        return true;
-    }
-    if (asksAboutPriceAmount($norm) && (str_contains($norm, 'ispit') || str_contains($norm, 'polagan'))) {
+    $aboutExam = mentionsExamCenter($norm)
+        || (asksAboutPriceAmount($norm) && (str_contains($norm, 'ispit') || str_contains($norm, 'polagan')));
+    if ($aboutExam && ! asksAboutDrivingSchool($norm)) {
         return true;
     }
 
     $namedCategory = priceCategoriesFor($norm) !== [];
     $asksForTrainingPrice = $namedCategory && (
         asksAboutPriceAmount($norm)
-        || str_contains($norm, 'obuka')
-        || str_contains($norm, 'avtoskol')
-        || str_contains($norm, 'avtoshkol')
+        || asksAboutDrivingSchool($norm)
     );
     if ($asksForTrainingPrice) {
         return false;
@@ -646,6 +691,11 @@ function formatCategoryPrices(array $categories): string
     }
 
     return implode("\n", $parts);
+}
+
+function formatAllTrainingPrices(): string
+{
+    return formatCategoryPrices(['a', 'am', 'a1auto', 'b', 'bauto', 'be', 'c', 'ce', 'd']);
 }
 
 function trainingPriceSection(): string
@@ -989,9 +1039,9 @@ function buildSystemPrompt(string $knowledge, array $lead = [], bool $showingPho
 - Возило без буква ја одредува категоријата, и тогаш не прашувај повторно која е: кола, kola или car = Б; мотор или motor = А, А1 и А2; камион = Ц; автобус = Д. Ако е кажана и буква, буквата важи.
 - Ако категоријата не е јасна ниту од буква ниту од возило, прашај за која категорија станува збор пред да дадеш податоци. Не набројувај факти за сите категории, освен ако посетителот побара список.
 - На прашање колку денови или часови се вози со инструктор, одговори со практичните часови и денови што се напишани за таа категорија. Не кажувај дека ја немаш информацијата ако тие бројки се во знаењето.
-- За цена, цени, „ги знаеш цените“ или „колку пари“: ако не е кажана ниту категорија ниту испитен центар, прво прашај дали сака цена за некоја категорија или цена за испитниот центар. Не давај износи пред да одговори.
-- За цена на испитниот центар кажи дека не ја знаеш, зависи од категоријата што треба да се положи. Не измислувај износ и не ја давај цената на обуката наместо тоа.
-- Ако каже категорија или возило, дај ја само цената на обуката за таа категорија. Не набројувај ги другите категории.
+- За цена, цени, „ги знаеш цените“ или „колку пари“ дај ја цената на обуката во автошколата. Ако не е кажана категорија, наброј ги цените за сите категории. Ако каже категорија или возило, дај ја само цената за таа категорија.
+- Ако праша исклучиво за цена во испитниот центар, кажи дека не ја знаеш, зависи од категоријата што треба да се положи. Не измислувај износ и не ја давај цената на обуката наместо тоа.
+- Ако праша дали лекарското уверение е вклучено во цената што се плаќа во автошколата, кажи дека не е вклучено и дека се вади дополнително.
 - За возраст одговори само ако границата за таа категорија е напишана во знаењето. Ако ја нема, не погодувај дали лицето исполнува услов.
 - Ако фактот го нема во знаењето: кажи дека ја немаш точната информација и побарај име и контакт телефон, за тимот наскоро да стапи во контакт. Ова важи и кога подолу пишува да не бараш контакт. Не завршувај со „за повеќе детали контактирајте нè“ или со телефон/е-пошта, освен ако посетителот прашал како да ве контактира.
 - Не вметнувај опис на конкретно возило што го нема во знаењето.
