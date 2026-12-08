@@ -10,6 +10,14 @@
   const canvas = document.createElement('canvas');
   canvas.id = 'snow';
   canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.position = 'fixed';
+  canvas.style.inset = '0';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.maxWidth = '100%';
+  canvas.style.minWidth = '0';
+  canvas.style.pointerEvents = 'none';
+  canvas.style.zIndex = '1050';
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
@@ -37,13 +45,14 @@
   }
 
   function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
+    const viewport = window.visualViewport;
+    width = Math.round(viewport ? viewport.width : document.documentElement.clientWidth);
+    height = Math.round(viewport ? viewport.height : window.innerHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const count = Math.round(Math.min(150, Math.max(48, width / 10)));
     flakes = Array.from({ length: count }, function () { return makeFlake(false); });
