@@ -29,6 +29,7 @@ use function App\Support\Chat\omitPaymentSlipDenial;
 use function App\Support\Chat\omitPhotoDenial;
 use function App\Support\Chat\paymentSlipImagesForMessage;
 use function App\Support\Chat\directConsentReply;
+use function App\Support\Chat\directMedicalCertificateReply;
 use function App\Support\Chat\directPriceReply;
 use function App\Support\Chat\persistLead;
 use function App\Support\Chat\priceReplyGivesTrainingPrice;
@@ -116,7 +117,7 @@ class ChatController extends Controller
             ], 200, $conversation);
         }
 
-        $priceReply = directPriceReply($message, $cleanHistory);
+        $priceReply = directMedicalCertificateReply($message) ?? directPriceReply($message, $cleanHistory);
         if ($priceReply !== null) {
             if (priceReplyGivesTrainingPrice($priceReply)) {
                 $priceReply = ensureContactAsk($priceReply, $lead);

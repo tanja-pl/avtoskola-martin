@@ -67,6 +67,7 @@
 
 @include('partials.footer')
 <script src="{{ asset('js/main.js') }}"></script>
+<script src="{{ asset('js/snow.js') }}"></script>
 <script src="{{ asset('js/chatbot.js') }}"></script>
 @stack('scripts')
 </body>

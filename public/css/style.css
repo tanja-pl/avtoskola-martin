@@ -374,6 +374,7 @@ section { padding: 104px 0; }
 .nav-mobile.open {
   transform: translateY(0);
   opacity: 1;
+  z-index: 1100;
 }
 .nav-mobile a {
   display: block;
@@ -3502,4 +3503,14 @@ footer {
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* Christmas snow — clicks pass through; above the nav, under the menu and chat */
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1050;
 }
