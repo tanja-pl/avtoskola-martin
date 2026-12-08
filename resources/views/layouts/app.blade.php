@@ -13,8 +13,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/chatbot.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+  <link rel="stylesheet" href="{{ asset('css/chatbot.css') }}?v={{ filemtime(public_path('css/chatbot.css')) }}">
+  {{-- Kept in the page so snow still covers the screen when a phone has an older stylesheet cached. --}}
+  <style>
+    #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1050}
+  </style>
   @stack('head')
 </head>
 <body>
@@ -66,9 +70,9 @@
 </main>
 
 @include('partials.footer')
-<script src="{{ asset('js/main.js') }}"></script>
-<script src="{{ asset('js/snow.js') }}"></script>
-<script src="{{ asset('js/chatbot.js') }}"></script>
+<script src="{{ asset('js/main.js') }}?v={{ filemtime(public_path('js/main.js')) }}"></script>
+<script src="{{ asset('js/snow.js') }}?v={{ filemtime(public_path('js/snow.js')) }}"></script>
+<script src="{{ asset('js/chatbot.js') }}?v={{ filemtime(public_path('js/chatbot.js')) }}"></script>
 @stack('scripts')
 </body>
 </html>
