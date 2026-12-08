@@ -14,7 +14,7 @@
 </head>
 <body class="login-body">
   <main class="login-card">
-    <img src="{{ asset('images/logo.png') }}" alt="Автошкола Мартин" class="login-logo">
+    <img src="{{ asset(\App\Support\SiteLogo::path()) }}" alt="Автошкола Мартин" class="login-logo">
     <h1>Разговори со посетители</h1>
     <p class="lede">Најавете се за да ги прегледате прашањата од чатот и одговорите на асистентот.</p>
 

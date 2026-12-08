@@ -37,6 +37,8 @@
                         ['b-6.png', 'Renault Clio'],
                         ['b-7.png', 'Renault Clio'],
                         ['b-8.png', 'Renault Clio'],
+                        ['b-9.png', 'Toyota Yaris'],
+                        ['b-10.png', 'Fiat 500'],
                     ] as [$file, $name])
                         <button type="button" class="cat-fleet-thumb"
                             data-full="{{ asset('images/vehicles/'.$file) }}"

@@ -330,6 +330,13 @@
   padding: 4px 6px;
 }
 
+.am-chat-header-logo[src*="logo_winter"] {
+  height: 52px;
+  max-width: 150px;
+  background: transparent;
+  padding: 0;
+}
+
 .am-chat-header-text {
   flex: 1;
   min-width: 0;

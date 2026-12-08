@@ -341,6 +341,7 @@ function showToast(msg, isError) {
   if (!root) return;
 
   const slides = [...root.querySelectorAll('.highlight-slide')];
+  const blurs = [...root.querySelectorAll('.highlight-blur img')];
   const dotsWrap = root.querySelector('.highlight-dots');
   if (slides.length < 2) return;
 
@@ -362,9 +363,11 @@ function showToast(msg, isError) {
 
   function goTo(n, user) {
     slides[index].classList.remove('is-active');
+    if (blurs[index]) blurs[index].classList.remove('is-active');
     dotsWrap.children[index].classList.remove('is-active');
     index = (n + slides.length) % slides.length;
     slides[index].classList.add('is-active');
+    if (blurs[index]) blurs[index].classList.add('is-active');
     dotsWrap.children[index].classList.add('is-active');
     if (user) restart();
   }
