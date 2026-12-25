@@ -111,6 +111,51 @@ class PriceReplyTest extends TestCase
         $this->assertStringContainsString('За која категорија ви треба цената?', (string) $which);
     }
 
+    public function test_one_hour_costs_200_and_is_driven_hour_by_hour(): void
+    {
+        foreach ([
+            'Kolku pari e eden chas',
+            'kolku e eden cas',
+            'Колку е еден час',
+            'колку чини еден час',
+            'cena po cas',
+        ] as $question) {
+            $reply = directPriceReply($question, []);
+
+            $this->assertStringContainsString('200 денари', (string) $reply, $question);
+            $this->assertStringContainsString('саат и пој', (string) $reply, $question);
+            $this->assertStringNotContainsString('32000', (string) $reply, $question);
+        }
+
+        $this->assertNull(directPriceReply('kolku casovi se vozi za kola', []));
+    }
+
+    public function test_automatic_transmission_gets_the_b_automatic_price(): void
+    {
+        foreach ([
+            'Здраво колку пари чини за полагање со автоматски менувач',
+            'kolku pari za polaganje so avtomatski menuvac',
+            'cena za automatic',
+            'колку чини б категорија со автоматски менувач',
+        ] as $question) {
+            $reply = directPriceReply($question, []);
+
+            $this->assertStringContainsString('36000 денари', (string) $reply, $question);
+            $this->assertStringContainsString('Б автоматик', (string) $reply, $question);
+            $this->assertStringNotContainsString('Не ја знам цената', (string) $reply, $question);
+            $this->assertStringNotContainsString('32000', (string) $reply, $question);
+        }
+
+        $history = [[
+            'role' => 'assistant',
+            'content' => 'Не ја знам цената за испитниот центар. Зависи од категоријата што треба да се положи.',
+        ]];
+        $followUp = directPriceReply('за б категорија со автоматски менувач', $history);
+
+        $this->assertStringContainsString('36000 денари', (string) $followUp);
+        $this->assertStringNotContainsString('Не ја знам цената', (string) $followUp);
+    }
+
     public function test_a_category_after_the_exam_answer_still_has_no_exam_price(): void
     {
         $history = [[

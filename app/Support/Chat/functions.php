@@ -451,6 +451,9 @@ function directPriceReply(string $message, array $history): ?string
     if ($norm === '' || str_contains($norm, 'uplat') || str_contains($norm, 'smetk') || str_contains($norm, 'vkluc')) {
         return null;
     }
+    if (asksAboutOneHourPrice($norm)) {
+        return oneHourPriceReply();
+    }
     if (asksAboutTrainingLength($norm) || asksWhetherMedicalCertificateIsIncluded($norm)) {
         return null;
     }
@@ -478,7 +481,7 @@ function directPriceReply(string $message, array $history): ?string
         return null;
     }
 
-    if (mentionsExamCenter($norm) && asksAboutDrivingSchool($norm)) {
+    if (mentionsExamCenter($norm) && asksAboutDrivingSchool($norm) && ! in_array('bauto', $categories, true)) {
         $reply .= "\n".examCenterPriceUnknown();
     }
 
@@ -488,6 +491,33 @@ function directPriceReply(string $message, array $history): ?string
 function examCenterPriceUnknown(): string
 {
     return 'Не ја знам цената за испитниот центар. Зависи од категоријата што треба да се положи.';
+}
+
+function oneHourPriceReply(): string
+{
+    return 'Еден час е 200 денари и се вози саат и пој.';
+}
+
+function asksAboutOneHourPrice(string $norm): bool
+{
+    if ($norm === '' || str_contains($norm, 'trae') || str_contains($norm, 'vremetra') || str_contains($norm, 'minut')) {
+        return false;
+    }
+    if (preg_match('/\b(casovi|chasovi|casovite|chasovite)\b/u', $norm) === 1) {
+        return false;
+    }
+    if (! mentionsOneDrivingHour($norm)) {
+        return false;
+    }
+
+    return asksAboutPriceAmount($norm) || str_contains($norm, 'kolku');
+}
+
+function mentionsOneDrivingHour(string $norm): bool
+{
+    return preg_match('/\b(eden|edna|edno|1)\s+(chas|chasa|chasot|cas|casa|casot|saat|sat)\b/u', $norm) === 1
+        || preg_match('/\b(po|na)\s+(chas|chasa|cas|casa|saat|sat)\b/u', $norm) === 1
+        || preg_match('/\b(chasot|casot)\b/u', $norm) === 1;
 }
 
 /**
@@ -533,7 +563,7 @@ function asksAboutPriceAmount(string $norm): bool
     if (str_contains($norm, 'kolku pari') || str_contains($norm, 'znaes cen') || preg_match('/\bpari\b/u', $norm) === 1) {
         return true;
     }
-    if (str_contains($norm, 'kolku cini') || str_contains($norm, 'how much') || preg_match('/\b(price|prices|cost)\b/u', $norm) === 1) {
+    if (str_contains($norm, 'kolku cini') || str_contains($norm, 'kolku chini') || str_contains($norm, 'колку пари чини') || str_contains($norm, 'колку чини') || str_contains($norm, 'колку кошта') || str_contains($norm, 'how much') || preg_match('/\b(price|prices|cost)\b/u', $norm) === 1) {
         return true;
     }
 
@@ -612,6 +642,10 @@ function asksAboutDrivingSchool(string $norm): bool
 
 function wantsExamCenterPrice(string $norm, string $step): bool
 {
+    if (in_array('bauto', priceCategoriesFor($norm), true)) {
+        return false;
+    }
+
     $aboutExam = mentionsExamCenter($norm)
         || (asksAboutPriceAmount($norm) && (str_contains($norm, 'ispit') || str_contains($norm, 'polagan')));
     if ($aboutExam && ! asksAboutDrivingSchool($norm)) {
@@ -633,6 +667,11 @@ function wantsExamCenterPrice(string $norm, string $step): bool
     return $step === 'exam';
 }
 
+function mentionsAutomatic(string $norm): bool
+{
+    return str_contains($norm, 'avtomat') || str_contains($norm, 'automat');
+}
+
 function wantsSchoolCategory(string $norm): bool
 {
     foreach (['kategor', 'obuka', 'avtoskol', 'avtoshkol', 'skolata'] as $needle) {
@@ -649,8 +688,12 @@ function wantsSchoolCategory(string $norm): bool
  */
 function priceCategoriesFor(string $norm): array
 {
-    if (str_contains($norm, 'a1') && str_contains($norm, 'avtomat')) {
+    if (str_contains($norm, 'a1') && mentionsAutomatic($norm)) {
         return ['a1auto'];
+    }
+
+    if (mentionsAutomatic($norm)) {
+        return ['bauto'];
     }
 
     $named = answerCategories($norm);
@@ -1040,7 +1083,9 @@ function buildSystemPrompt(string $knowledge, array $lead = [], bool $showingPho
 - Ако категоријата не е јасна ниту од буква ниту од возило, прашај за која категорија станува збор пред да дадеш податоци. Не набројувај факти за сите категории, освен ако посетителот побара список.
 - На прашање колку денови или часови се вози со инструктор, одговори со практичните часови и денови што се напишани за таа категорија. Не кажувај дека ја немаш информацијата ако тие бројки се во знаењето.
 - За цена, цени, „ги знаеш цените“ или „колку пари“ дај ја цената на обуката во автошколата. Ако не е кажана категорија, наброј ги цените за сите категории. Ако каже категорија или возило, дај ја само цената за таа категорија.
-- Ако праша исклучиво за цена во испитниот центар, кажи дека не ја знаеш, зависи од категоријата што треба да се положи. Не измислувај износ и не ја давај цената на обуката наместо тоа.
+- Ако праша колку е еден час или колку пари е еден час, кажи дека еден час е 200 денари и се вози саат и пој. Не ги давај цените на категориите наместо тоа.
+- Ако праша за автоматски менувач, автоматик или automatic, тоа е категорија Б автоматик. Дај ја цената за обука за Б автоматик. Не кажувај дека не ја знаеш цената.
+- Ако праша исклучиво за цена во испитниот центар и не спомнува автоматски менувач, кажи дека не ја знаеш, зависи од категоријата што треба да се положи. Не измислувај износ и не ја давај цената на обуката наместо тоа.
 - Ако праша дали лекарското уверение е вклучено во цената што се плаќа во автошколата, кажи дека не е вклучено и дека се вади дополнително.
 - За возраст одговори само ако границата за таа категорија е напишана во знаењето. Ако ја нема, не погодувај дали лицето исполнува услов.
 - Ако фактот го нема во знаењето: кажи дека ја немаш точната информација и побарај име и контакт телефон, за тимот наскоро да стапи во контакт. Ова важи и кога подолу пишува да не бараш контакт. Не завршувај со „за повеќе детали контактирајте нè“ или со телефон/е-пошта, освен ако посетителот прашал како да ве контактира.
