@@ -27,6 +27,7 @@
       <nav class="admin-nav" aria-label="Секции">
         <a href="{{ route('admin.conversations.index') }}" @class(['is-on' => request()->routeIs('admin.conversations.*')])>Разговори</a>
         <a href="{{ route('admin.analytics.index') }}" @class(['is-on' => request()->routeIs('admin.analytics.*')])>Аналитика</a>
+        <a href="{{ route('admin.questions.index') }}" @class(['is-on' => request()->routeIs('admin.questions.*')])>Прашања</a>
       </nav>
     </div>
     <nav class="top-actions">

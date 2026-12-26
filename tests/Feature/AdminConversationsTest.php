@@ -23,7 +23,7 @@ class AdminConversationsTest extends TestCase
 
     public function test_staff_can_sign_in_and_out(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->admin()->create([
             'email' => 'admin@example.com',
             'password' => 'secret-password',
         ]);
@@ -47,7 +47,7 @@ class AdminConversationsTest extends TestCase
 
     public function test_conversations_can_be_browsed_filtered_and_opened_in_order(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $records = $this->seedConversations();
 
         $this->actingAs($user)->get('/admin/razgovori')

@@ -416,6 +416,40 @@ function showToast(msg, isError) {
   });
 })();
 
+/* ── E-test account tabs and password visibility ───────────────── */
+(function () {
+  const tabs = document.querySelectorAll('[data-auth-tab]');
+  if (tabs.length) {
+    const setTab = (name) => {
+      document.querySelectorAll('.etest-auth-tab').forEach((tab) => {
+        const active = tab.dataset.authTab === name;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.etest-auth-form').forEach((panel) => {
+        const active = panel.id === 'panel-' + name;
+        panel.classList.toggle('is-active', active);
+        panel.hidden = !active;
+      });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => setTab(tab.dataset.authTab));
+    });
+  }
+
+  document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? 'Сокриј' : 'Прикажи';
+      button.setAttribute('aria-label', show ? 'Сокриј ја лозинката' : 'Прикажи ја лозинката');
+    });
+  });
+})();
+
 /* ── Active nav link highlight ─────────────────────────────────── */
 (function () {
   const page = location.pathname.split('/').filter(Boolean).pop() || 'index.html';
