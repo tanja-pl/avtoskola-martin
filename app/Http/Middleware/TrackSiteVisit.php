@@ -31,7 +31,7 @@ class TrackSiteVisit
             return false;
         }
 
-        if (auth()->check() || $request->is('admin', 'admin/*', 'up')) {
+        if (auth()->user()?->isAdmin() || $request->is('admin', 'admin/*', 'up')) {
             return false;
         }
 

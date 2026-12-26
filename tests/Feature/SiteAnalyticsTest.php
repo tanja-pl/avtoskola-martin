@@ -99,7 +99,7 @@ class SiteAnalyticsTest extends TestCase
 
     public function test_signed_in_staff_are_not_counted(): void
     {
-        $this->actingAs(User::factory()->create())->get('/b-kategorija')->assertOk();
+        $this->actingAs(User::factory()->admin()->create())->get('/b-kategorija')->assertOk();
 
         $this->assertDatabaseCount('daily_site_stats', 0);
         $this->assertDatabaseCount('daily_category_stats', 0);
@@ -121,7 +121,7 @@ class SiteAnalyticsTest extends TestCase
 
     public function test_staff_can_review_visits_by_period_and_category(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         DailySiteStat::query()->create([
             'visited_on' => '2026-11-05',
@@ -207,7 +207,7 @@ class SiteAnalyticsTest extends TestCase
 
     public function test_analytics_rejects_an_impossible_or_too_long_range(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->from('/admin/analitika')

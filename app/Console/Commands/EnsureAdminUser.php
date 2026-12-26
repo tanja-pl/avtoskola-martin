@@ -37,6 +37,13 @@ class EnsureAdminUser extends Command
 
         $existing = User::query()->where('email', $email)->first();
         if ($existing !== null && ! $this->option('reset')) {
+            if (! $existing->isAdmin() || $existing->email_verified_at === null) {
+                $existing->forceFill([
+                    'role' => User::ROLE_ADMIN,
+                    'email_verified_at' => $existing->email_verified_at ?? now(),
+                ])->save();
+            }
+
             $this->info('Admin user already exists: '.$email);
 
             return self::SUCCESS;
@@ -47,6 +54,7 @@ class EnsureAdminUser extends Command
             [
                 'name' => $name !== '' ? $name : 'Администратор',
                 'password' => $password,
+                'role' => User::ROLE_ADMIN,
                 'email_verified_at' => now(),
             ],
         );

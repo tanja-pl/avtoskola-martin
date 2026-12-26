@@ -25,10 +25,17 @@
           <li><a href="{{ route('home') }}">Почетна</a></li>
           <li><a href="{{ route('categories') }}">Категории</a></li>
           <li><a href="{{ route('team') }}">Нашиот Тим</a></li>
-          <li><a href="{{ route('etest') }}">Е-Тест</a></li>
           <li><a href="{{ route('videos') }}">Видеа</a></li>
           <li><a href="{{ route('blog') }}">Блог</a></li>
           <li><a href="{{ route('contact') }}">Контакт</a></li>
+          @auth
+            @if (auth()->user()->isStudent())
+              <li><a href="{{ auth()->user()->hasVerifiedEmail() ? route('student.dashboard') : route('verification.notice') }}">Моја сметка</a></li>
+            @endif
+          @else
+            <li><a href="{{ route('student.login') }}">Најава за кандидати</a></li>
+          @endauth
+          <li><a href="{{ route('etest') }}">Е-Тест</a></li>
         </ul>
       </div>
       <div>

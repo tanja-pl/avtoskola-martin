@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsStudent;
 use App\Http\Middleware\RedirectLoopbackIp;
 use App\Http\Middleware\TrackSiteVisit;
+use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -19,8 +23,32 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Console/Commands',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.conversations.index'));
+        $middleware->alias([
+            'admin' => EnsureUserIsAdmin::class,
+            'student' => EnsureUserIsStudent::class,
+        ]);
+
+        $middleware->redirectGuestsTo(function (Request $request) {
+            if ($request->is('admin', 'admin/*')) {
+                return route('admin.login');
+            }
+
+            return route('student.login');
+        });
+
+        $middleware->redirectUsersTo(function () {
+            $user = auth()->user();
+
+            if ($user instanceof User && $user->isAdmin()) {
+                return route('admin.conversations.index');
+            }
+
+            if ($user instanceof User && $user->isStudent() && ! $user->hasVerifiedEmail()) {
+                return route('verification.notice');
+            }
+
+            return route('student.dashboard');
+        });
 
         $middleware->prepend(RedirectLoopbackIp::class);
         $middleware->web(append: [
@@ -31,6 +59,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (InvalidSignatureException $exception, Request $request) {
+            if (! $request->routeIs('verification.verify')) {
+                return null;
+            }
+
+            return response()->view('student.verify-expired', status: 403);
+        });
 
         $exceptions->respond(function (Response $response) {
             if ($response->getStatusCode() !== 429 || ! request()->is('kontakt', 'kontakt/*')) {

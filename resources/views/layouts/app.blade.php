@@ -33,10 +33,17 @@
       <li><a href="{{ route('home') }}" class="{{ $nav === 'home' ? 'active' : '' }}">Почетна</a></li>
       <li><a href="{{ route('categories') }}" class="{{ $nav === 'categories' ? 'active' : '' }}">Категории</a></li>
       <li><a href="{{ route('team') }}" class="{{ $nav === 'team' ? 'active' : '' }}">Нашиот Тим</a></li>
-      <li><a href="{{ route('etest') }}" class="{{ $nav === 'etest' ? 'active' : '' }}">Е-Тест</a></li>
       <li><a href="{{ route('videos') }}" class="{{ $nav === 'videos' ? 'active' : '' }}">Видеа</a></li>
       <li><a href="{{ route('blog') }}" class="{{ $nav === 'blog' ? 'active' : '' }}">Блог</a></li>
       <li><a href="{{ route('contact') }}" class="{{ $nav === 'contact' ? 'active' : '' }}">Контакт</a></li>
+      @auth
+        @if (auth()->user()->isStudent())
+          <li><a href="{{ auth()->user()->hasVerifiedEmail() ? route('student.dashboard') : route('verification.notice') }}" class="{{ $nav === 'student' ? 'active' : '' }}">Моја сметка</a></li>
+        @endif
+      @else
+        <li><a href="{{ route('student.login') }}" class="{{ $nav === 'student' ? 'active' : '' }}">Најава</a></li>
+      @endauth
+      <li><a href="{{ route('etest') }}" class="nav-etest {{ $nav === 'etest' ? 'active' : '' }}">Е-Тест</a></li>
       <li><a href="tel:023114065" class="nav-phone"><i class="fa-solid fa-phone" aria-hidden="true"></i> 02-3114-065</a></li>
     </ul>
     <button class="nav-hamburger" id="navHamburger" aria-label="Мени" aria-expanded="false" aria-controls="navMobile">
@@ -48,22 +55,29 @@
   <a href="{{ route('home') }}" class="{{ $nav === 'home' ? 'active' : '' }}">Почетна</a>
   <a href="{{ route('categories') }}" class="{{ $nav === 'categories' ? 'active' : '' }}">Категории</a>
   <a href="{{ route('team') }}" class="{{ $nav === 'team' ? 'active' : '' }}">Нашиот Тим</a>
-  <a href="{{ route('etest') }}" class="{{ $nav === 'etest' ? 'active' : '' }}">Е-Тест</a>
   <a href="{{ route('videos') }}" class="{{ $nav === 'videos' ? 'active' : '' }}">Видеа</a>
   <a href="{{ route('blog') }}" class="{{ $nav === 'blog' ? 'active' : '' }}">Блог</a>
   <a href="{{ route('contact') }}" class="{{ $nav === 'contact' ? 'active' : '' }}">Контакт</a>
+  @auth
+    @if (auth()->user()->isStudent())
+      <a href="{{ auth()->user()->hasVerifiedEmail() ? route('student.dashboard') : route('verification.notice') }}" class="{{ $nav === 'student' ? 'active' : '' }}">Моја сметка</a>
+    @endif
+  @else
+    <a href="{{ route('student.login') }}" class="{{ $nav === 'student' ? 'active' : '' }}">Најава</a>
+  @endauth
+  <a href="{{ route('etest') }}" class="nav-etest {{ $nav === 'etest' ? 'active' : '' }}">Е-Тест</a>
   <a href="tel:023114065">Повикај 02-3114-065</a>
 </div>
 
 <main id="main">
   @if (session('status'))
-    <div class="container" style="padding-top:24px;">
-      <p style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:12px 16px;border-radius:12px;">{{ session('status') }}</p>
+    <div class="container flash-banner">
+      <p class="flash-banner-success">{{ session('status') }}</p>
     </div>
   @endif
   @if ($errors->any())
-    <div class="container" style="padding-top:24px;">
-      <p style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;padding:12px 16px;border-radius:12px;">{{ $errors->first() }}</p>
+    <div class="container flash-banner">
+      <p class="flash-banner-error">{{ $errors->first() }}</p>
     </div>
   @endif
   @yield('content')
@@ -71,7 +85,9 @@
 
 @include('partials.footer')
 <script src="{{ asset('js/main.js') }}?v={{ filemtime(public_path('js/main.js')) }}"></script>
-<script src="{{ asset('js/snow.js') }}?v={{ filemtime(public_path('js/snow.js')) }}"></script>
+@unless (auth()->check() && request()->routeIs(['etest', 'student.etest', 'student.exam.*']))
+  <script src="{{ asset('js/snow.js') }}?v={{ filemtime(public_path('js/snow.js')) }}"></script>
+@endunless
 <script src="{{ asset('js/chatbot.js') }}?v={{ filemtime(public_path('js/chatbot.js')) }}" data-logo="{{ asset(\App\Support\SiteLogo::path()) }}"></script>
 @stack('scripts')
 </body>

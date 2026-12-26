@@ -31,7 +31,20 @@ class PageController extends Controller
 
     public function etest(): View
     {
-        return view('pages.etest');
+        $authForm = old('_auth_form', request()->query('forma') === 'najava' ? 'login' : 'register');
+
+        if (! in_array($authForm, ['login', 'register'], true)) {
+            $authForm = 'register';
+        }
+
+        return view('pages.etest', [
+            'categories' => config('theory.categories'),
+            'durationMinutes' => (int) config('theory.duration_minutes'),
+            'passPercent' => (int) config('theory.pass_percent'),
+            'allowReview' => (bool) config('theory.allow_review'),
+            'showCorrectAnswers' => (bool) config('theory.show_correct_answers'),
+            'authForm' => $authForm,
+        ]);
     }
 
     public function videos(): View

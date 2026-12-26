@@ -1,76 +1,165 @@
 @extends('layouts.app')
 @section('title', 'Електронски тестови за возачка — Автошкола Мартин')
-@section('description', 'Официјални тестови за возачка дозвола (MK/AL), тестови со точни одговори, прирачник и демо. Прашања по категории B, C и D — Автошкола Мартин Скопје.')
+@section('description', 'Регистрирајте се бесплатно и вежбајте официјални е-тестови за возачка. Прашања по категории, тајмер, резултати и историја — Автошкола Мартин Скопје.')
 @section('nav', 'etest')
 @section('content')
 <div class="page-hero">
   <div class="container page-hero-content">
     <div class="breadcrumb"><a href="{{ route('home') }}">Почетна</a><i class="fa-solid fa-chevron-right"></i><span>Е-Тест</span></div>
     <h1>Електронски тестови за возачка</h1>
-    <p>Официјални материјали за учење: тестови на македонски и албански, тестови со точни одговори, прирачник и демо. Вежбајте пред полагање, ние ве подготвуваме на часовите.</p>
+    <p>Креирајте профил и вежбајте официјални прашања со тајмер, резултат и историја.</p>
+    <div class="etest-hero-nav">
+      @auth
+        @if (auth()->user()->isStudent() && auth()->user()->hasVerifiedEmail())
+          <a href="{{ route('student.etest') }}">Отвори мои е-тестови</a>
+        @elseif (auth()->user()->isStudent())
+          <a href="{{ route('verification.notice') }}">Потврди е-пошта</a>
+        @endif
+      @else
+        <a href="#registracija">Креирај сметка</a>
+        <a href="{{ route('etest', ['forma' => 'najava']) }}#registracija">Најава</a>
+      @endauth
+    </div>
   </div>
 </div>
 
 <nav class="etest-jump" aria-label="Содржина на страницата">
   <div class="container etest-jump-inner">
-    <a href="#testovi">Тестови</a>
-    <a href="#odgovori">Со одговори</a>
-    <a href="#demo">Демо</a>
+    <a href="#registracija">Сметка</a>
     <a href="#kategorii-prasanja">Категории</a>
     <a href="#priracnik">Прирачник</a>
   </div>
 </nav>
 
+<section class="etest-auth-section" id="registracija">
+  <div class="container">
+    <div class="etest-auth">
+      <div class="etest-auth-info">
+        <div class="section-tag">Бесплатна сметка</div>
+        <h2>Што добивате со регистрација</h2>
+        <p>Еден профил за вежбање теорија. По потврда на е-поштата влегувате во вашата контролна табла и продолжувате каде што застанавте.</p>
+
+        <ul class="etest-benefit-list">
+          <li>
+            <span class="etest-benefit-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
+            <div>
+              <strong>Официјални прашања од МВР</strong>
+              <p>Вежбате со прашања официјални од МВР.</p>
+            </div>
+          </li>
+          <li>
+            <span class="etest-benefit-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+            <div>
+              <strong>Тестови по категорија</strong>
+              <p>Избирате AM, A1, A2, A, Б, Ц или Д. Секој обид ги меша прашањата и одговорите.</p>
+            </div>
+          </li>
+          <li>
+            <span class="etest-benefit-icon"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span>
+            <div>
+              <strong>Тест како на полагање</strong>
+              <p>Имате {{ $durationMinutes }} минути, тајмер, навигација меѓу прашањата и ознака што е одговорено. Тестот се предава и кога ќе истече времето.</p>
+            </div>
+          </li>
+          <li>
+            <span class="etest-benefit-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span>
+            <div>
+              <strong>Резултат веднаш по предавање</strong>
+              <p>Гледате поени, процент и дали обидот е положен. Прагот за положување е {{ $passPercent }}%.</p>
+            </div>
+          </li>
+          @if ($allowReview)
+            <li>
+              <span class="etest-benefit-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+              <div>
+                <strong>Преглед на одговорите</strong>
+                <p>
+                  @if ($showCorrectAnswers)
+                    По тестот ги гледате вашите одговори и точните одговори, за да знаете што да повторите.
+                  @else
+                    По тестот ги гледате вашите одговори и кои прашања треба да ги повторите.
+                  @endif
+                </p>
+              </div>
+            </li>
+          @endif
+          <li>
+            <span class="etest-benefit-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
+            <div>
+              <strong>Историја и контролна табла</strong>
+              <p>Секој обид се зачувува. На таблата ги гледате завршените тестови, последниот резултат и избраната категорија.</p>
+            </div>
+          </li>
+          <li>
+            <span class="etest-benefit-icon"><i class="fa-solid fa-user-gear" aria-hidden="true"></i></span>
+            <div>
+              <strong>Профил и безбедна сметка</strong>
+              <p>Ја менувате лозинката и податоците. Пристапот до тестовите е достапен по потврда на е-поштата.</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="etest-auth-cats" aria-label="Категории за вежбање">
+          @foreach ($categories as $category)
+            <span>{{ $category['label'] }} · {{ $category['question_count'] }} прашања</span>
+          @endforeach
+        </div>
+
+        <ol class="etest-auth-steps">
+          <li><strong>1</strong><span>Пополнете ја формата</span></li>
+          <li><strong>2</strong><span>Потврдете ја е-поштата</span></li>
+          <li><strong>3</strong><span>Изберете категорија и започнете тест</span></li>
+        </ol>
+      </div>
+
+      <div class="etest-auth-panel">
+        @auth
+          @if (auth()->user()->isStudent() && auth()->user()->hasVerifiedEmail())
+            <div class="section-tag">Најавени сте</div>
+            <h3>Здраво, {{ auth()->user()->displayName() }}</h3>
+            <p>Продолжете со вежбање од вашата сметка. Таму се тестовите, резултатите и историјата.</p>
+            <div class="etest-auth-actions">
+              <a href="{{ route('student.etest') }}" class="btn btn-primary btn-lg">Отвори мои е-тестови</a>
+              <a href="{{ route('student.dashboard') }}" class="btn btn-outline-dark btn-lg">Контролна табла</a>
+            </div>
+          @elseif (auth()->user()->isStudent())
+            <div class="section-tag">Потврда</div>
+            <h3>Потврдете ја е-поштата</h3>
+            <p>Сметката е креирана. Отворете го линкот од е-поштата за да започнете со е-тестовите.</p>
+            <a href="{{ route('verification.notice') }}" class="btn btn-primary btn-lg auth-submit">Потврди е-пошта</a>
+          @else
+            <div class="section-tag">Сметка</div>
+            <h3>Е-тестовите се за кандидати</h3>
+            <p>Најавени сте со службена сметка. Кандидатите се регистрираат со своја е-пошта за да вежбаат.</p>
+          @endif
+        @else
+          <div class="etest-auth-tabs" role="tablist" aria-label="Сметка за е-тестови">
+            <button type="button" class="etest-auth-tab {{ $authForm === 'register' ? 'is-active' : '' }}" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="{{ $authForm === 'register' ? 'true' : 'false' }}" data-auth-tab="register">Регистрација</button>
+            <button type="button" class="etest-auth-tab {{ $authForm === 'login' ? 'is-active' : '' }}" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="{{ $authForm === 'login' ? 'true' : 'false' }}" data-auth-tab="login">Најава</button>
+          </div>
+
+          <div class="etest-auth-form {{ $authForm === 'register' ? 'is-active' : '' }}" id="panel-register" role="tabpanel" aria-labelledby="tab-register" @if ($authForm !== 'register') hidden @endif>
+            <h3>Направете бесплатен профил</h3>
+            <p>Регистрацијата трае една минута. Потоа добивате линк за потврда на е-поштата.</p>
+            @include('pages.partials.etest-register-form')
+            <p class="auth-switch">Веќе имате сметка? <button type="button" class="auth-text-btn" data-auth-tab="login">Најавете се</button></p>
+          </div>
+
+          <div class="etest-auth-form {{ $authForm === 'login' ? 'is-active' : '' }}" id="panel-login" role="tabpanel" aria-labelledby="tab-login" @if ($authForm !== 'login') hidden @endif>
+            <h3>Добредојдовте назад</h3>
+            <p>Најавете се за да продолжите со тестовите каде што застанавте.</p>
+            @include('pages.partials.etest-login-form')
+            <p class="auth-switch">Немате профил? <button type="button" class="auth-text-btn" data-auth-tab="register">Направете бесплатно</button></p>
+          </div>
+        @endauth
+      </div>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="container etest-layout">
     <div class="etest-main">
-      <div id="testovi" class="etest-block reveal">
-        <div class="section-tag">МВР</div>
-        <h2>Тестови за возачка дозвола</h2>
-        <p>Официјални прашања за вежбање — изберете јазик.</p>
-        <div class="etest-lang">
-          <a class="etest-lang-btn" href="http://mvr.gov.mk/vozacka-testovi/mkd/prasanja_MK.htm" target="_blank" rel="noopener noreferrer">
-            <span class="etest-lang-code">MK</span>
-            Тестови (македонски)
-            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </a>
-          <a class="etest-lang-btn" href="http://mvr.gov.mk/vozacka-testovi/alb/prasanja_AL.htm" target="_blank" rel="noopener noreferrer">
-            <span class="etest-lang-code">AL</span>
-            Тестови (албански)
-            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </a>
-        </div>
-      </div>
-
-      <div id="odgovori" class="etest-block reveal">
-        <div class="section-tag">Проверка</div>
-        <h2>Тестови со точни одговори</h2>
-        <p>Истите тестови, со означени точни одговори — за учење и самопроверка.</p>
-        <div class="etest-lang">
-          <a class="etest-lang-btn etest-lang-btn-alt" href="http://mvr.gov.mk/vozacka-testovi/Testovi-so-tocni-odgovori/mk/prasanjaMK.htm" target="_blank" rel="noopener noreferrer">
-            <span class="etest-lang-code">MK</span>
-            Тестови со одговори
-            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </a>
-          <a class="etest-lang-btn etest-lang-btn-alt" href="http://mvr.gov.mk/vozacka-testovi/Testovi-so-tocni-odgovori/al/prasanjaAL.aspx.htm" target="_blank" rel="noopener noreferrer">
-            <span class="etest-lang-code">AL</span>
-            Тестови со одговори
-            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </a>
-        </div>
-      </div>
-
-      <div id="demo" class="etest-demo reveal">
-        <div>
-          <div class="section-tag">Вежба</div>
-          <h2>Тестирај се онлајн, демо верзија</h2>
-          <p>Официјална демо платформа за електронски тест. Вежбајте го форматот пред полагање во испитен центар.</p>
-        </div>
-        <a class="btn btn-yellow btn-lg" href="http://etest.amsm.mk/" target="_blank" rel="noopener noreferrer">
-          <i class="fa-solid fa-play" aria-hidden="true"></i> Отвори демо
-        </a>
-      </div>
-
       <div id="kategorii-prasanja" class="etest-block reveal">
         <div class="section-tag">Учење</div>
         <h2>Прашања кои треба да се учат за одредена категорија</h2>
@@ -176,9 +265,12 @@
     <div class="cta-inner">
       <div class="cta-text">
         <h2>Подготвени за Е-Тест?</h2>
-        <p>Запишете се во Автошкола Мартин — теоретска настава, пробен тест и поддршка пред полагање.</p>
+        <p>Креирајте сметка и вежбајте теорија, или запишете се во Автошкола Мартин за часови и поддршка пред полагање.</p>
       </div>
       <div class="cta-actions">
+        @guest
+          <a href="#registracija" class="btn btn-yellow btn-lg">Креирај сметка</a>
+        @endguest
         <a href="{{ route('contact') }}" class="btn btn-outline btn-lg"><i class="fa-solid fa-phone"></i> Контакт</a>
       </div>
     </div>
